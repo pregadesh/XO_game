@@ -17,20 +17,22 @@
     }
 
     @keyframes bodyFade {
-        from {opacity: 0;}
-        to {opacity: 1;}
+        from { opacity: 0; }
+        to { opacity: 1; }
     }
 
     h2 {
         text-align: center;
         color: #fff;
         text-shadow: 1px 1px 3px #000;
-        animation: fadeSlide 1s ease forwards;
     }
 
-    @keyframes fadeSlide {
-        0% {opacity: 0; transform: translateY(-20px);}
-        100% {opacity: 1; transform: translateY(0);}
+    #scoreboard {
+        display: flex;
+        justify-content: space-around;
+        margin-bottom: 10px;
+        color: #fff;
+        text-shadow: 1px 1px 3px #000;
     }
 
     .board {
@@ -38,36 +40,37 @@
         grid-template-columns: repeat(3, 100px);
         gap: 5px;
         padding: 10px;
-        background: rgba(255, 255, 255, 0.1); 
+        background: rgba(255, 255, 255, 0.1);
         border-radius: 10px;
-        animation: boardPop 0.8s ease forwards;
-    }
-
-    @keyframes boardPop {
-        0% {transform: scale(0.5); opacity: 0;}
-        100% {transform: scale(1); opacity: 1;}
     }
 
     .cell {
         width: 100px;
         height: 100px;
-        background: rgba(255, 255, 255, 0.1); 
+        background: rgba(255, 255, 255, 0.1);
         font-size: 2.5rem;
         display: flex;
         justify-content: center;
         align-items: center;
         cursor: pointer;
         border: 1px solid #333;
-        transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.3s ease;
+        transition: transform 0.2s ease, background 0.3s ease;
     }
 
     .cell:hover {
         background: rgba(255, 255, 255, 0.6);
         transform: scale(1.1);
-        box-shadow: 0 4px 15px rgba(0,0,0,0.3);
     }
 
-    /* Celebration popup */
+    button {
+        margin-top: 15px;
+        padding: 10px 20px;
+        font-size: 1rem;
+        cursor: pointer;
+        border-radius: 8px;
+        border: none;
+    }
+
     #celebration {
         position: fixed;
         inset: 0;
@@ -76,28 +79,10 @@
         justify-content: center;
         align-items: center;
         flex-direction: column;
-        font-size: 4rem;
+        font-size: 3rem;
         color: #fff;
         z-index: 999;
-        animation: pop 0.6s ease-out;
     }
-
-    @keyframes pop {
-        0% {transform: scale(0.5); opacity: 0;}
-        50% {transform: scale(1.2);}
-        100% {transform: scale(1); opacity: 1;}
-    }
-
-    /* Optional bounce effect for text */
-    #celebration div {
-        animation: bounce 1s infinite;
-    }
-
-    @keyframes bounce {
-        0%, 100% {transform: translateY(0);}
-        50% {transform: translateY(-15px);}
-    }
-
 </style>
 </head>
 
@@ -105,7 +90,15 @@
 
 <div>
     <h2 id="status">Player X's turn</h2>
+
+    <div id="scoreboard">
+        <span>X: <strong id="xScore">0</strong></span>
+        <span>O: <strong id="oScore">0</strong></span>
+        <span>Draws: <strong id="drawScore">0</strong></span>
+    </div>
+
     <div class="board" id="board"></div>
+    <button id="restart">Restart Game</button>
 </div>
 
 <div id="celebration"></div>
@@ -117,6 +110,26 @@
     const status = document.getElementById("status");
     const boardDiv = document.getElementById("board");
     const celebration = document.getElementById("celebration");
+
+    /* Scoreboard */
+    let scores = JSON.parse(localStorage.getItem("xoScores")) || {
+        X: 0,
+        O: 0,
+        draw: 0
+    };
+
+    const xScoreEl = document.getElementById("xScore");
+    const oScoreEl = document.getElementById("oScore");
+    const drawScoreEl = document.getElementById("drawScore");
+
+    function updateScoreboard() {
+        xScoreEl.textContent = scores.X;
+        oScoreEl.textContent = scores.O;
+        drawScoreEl.textContent = scores.draw;
+        localStorage.setItem("xoScores", JSON.stringify(scores));
+    }
+
+    updateScoreboard();
 
     const winPatterns = [
         [0,1,2],[3,4,5],[6,7,8],
@@ -132,10 +145,8 @@
 
     function showCelebration(player) {
         celebration.style.display = "flex";
-        celebration.innerHTML = `🎉🎉🎉<div>Player ${player} Wins!</div>`;
-        setTimeout(() => {
-            celebration.style.display = "none";
-        }, 3000);
+        celebration.innerHTML = `🎉 Player ${player} Wins! 🎉`;
+        setTimeout(() => celebration.style.display = "none", 2500);
     }
 
     function render() {
@@ -156,6 +167,8 @@
 
         if (checkWinner(currentPlayer)) {
             status.textContent = `🎉 Player ${currentPlayer} wins!`;
+            scores[currentPlayer]++;
+            updateScoreboard();
             render();
             showCelebration(currentPlayer);
             return;
@@ -163,6 +176,8 @@
 
         if (!board.includes(null)) {
             status.textContent = "It's a draw!";
+            scores.draw++;
+            updateScoreboard();
             render();
             return;
         }
@@ -172,9 +187,15 @@
         render();
     }
 
+    document.getElementById("restart").onclick = () => {
+        board.fill(null);
+        currentPlayer = "X";
+        status.textContent = "Player X's turn";
+        render();
+    };
+
     render();
 </script>
 
 </body>
 </html>
-
