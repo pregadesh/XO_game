@@ -1,7 +1,2 @@
-FROM nginx 
-COPY . /usr/share/nginx/html/index.html
-
-
-
-
-
+FROM nginx
+COPY . /usr/share/nginx/html/
